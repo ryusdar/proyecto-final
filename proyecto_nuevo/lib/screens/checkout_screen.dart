@@ -18,21 +18,37 @@ class CheckoutScreen extends StatefulWidget {
 }
 
 class _CheckoutScreenState extends State<CheckoutScreen> {
-  // Lista de métodos de pago disponibles.
-  final List<_PaymentMethod> _methods = const [
-    _PaymentMethod(
-      Icons.credit_card,
-      'Tarjeta de crédito',
-      'Visa · Mastercard · Amex',
-      'TARJETA_CREDITO',
-    ),
-    _PaymentMethod(
-      Icons.account_balance,
-      'Transferencia bancaria',
-      'CBU / CVU',
-      'TRANSFERENCIA',
-    ),
-  ];
+  // Tarjetas guardadas + métodos fijos.
+    // Tarjetas guardadas + transferencia. Si no hay tarjetas guardadas,
+  // se muestra la opción genérica de tarjeta.
+  List<_PaymentMethod> get _methods {
+    final saved = VyntaStore.instance.paymentMethods;
+
+    return [
+      if (saved.isEmpty)
+        const _PaymentMethod(
+          Icons.credit_card,
+          'Tarjeta de crédito',
+          'Visa · Mastercard · Amex',
+          'TARJETA_CREDITO',
+        )
+      else
+        ...saved.map(
+          (c) => _PaymentMethod(
+            Icons.credit_card,
+            '${c.brand} •••• ${c.last4}',
+            'Vence ${c.expiry}',
+            'TARJETA_CREDITO',
+          ),
+        ),
+      const _PaymentMethod(
+        Icons.account_balance,
+        'Transferencia bancaria',
+        'CBU / CVU',
+        'TRANSFERENCIA',
+      ),
+    ];
+  }
 
   //método de pago seleccionado.
   int _selectedMethod = 0;

@@ -8,6 +8,13 @@ class CartItem {
   CartItem(this.product, this.quantity);
 }
 
+class SavedCard {
+  final String brand;
+  final String last4;
+  final String expiry;
+  SavedCard(this.brand, this.last4, this.expiry);
+}
+
 class VyntaStore extends ChangeNotifier {
   VyntaStore._();
   static final VyntaStore instance = VyntaStore._();
@@ -15,6 +22,7 @@ class VyntaStore extends ChangeNotifier {
   final List<CartItem> _cart = [];
   final List<VyntaProduct> _favorites = [];
   final List<VyntaProduct> _publications = [];
+  final List<SavedCard> _paymentMethods = [];
 
   // ------- Sesión -------
 
@@ -38,6 +46,7 @@ class VyntaStore extends ChangeNotifier {
     _cart.clear();
     _favorites.clear();
     _publications.clear();
+    _paymentMethods.clear();
     notifyListeners();
   }
 
@@ -171,6 +180,15 @@ class VyntaStore extends ChangeNotifier {
 
   void publishProduct(VyntaProduct p) {
     _publications.add(p);
+    notifyListeners();
+  }
+
+  // ------- Métodos de pago -------
+
+  List<SavedCard> get paymentMethods => List.unmodifiable(_paymentMethods);
+
+  void addPaymentMethod(SavedCard c) {
+    _paymentMethods.add(c);
     notifyListeners();
   }
 
