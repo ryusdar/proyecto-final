@@ -19,7 +19,7 @@ class CheckoutScreen extends StatefulWidget {
 
 class _CheckoutScreenState extends State<CheckoutScreen> {
   // Tarjetas guardadas + métodos fijos.
-    // Tarjetas guardadas + transferencia. Si no hay tarjetas guardadas,
+  // Tarjetas guardadas + transferencia. Si no hay tarjetas guardadas,
   // se muestra la opción genérica de tarjeta.
   List<_PaymentMethod> get _methods {
     final saved = VyntaStore.instance.paymentMethods;
@@ -484,6 +484,21 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           'cantidad': item.quantity,
         });
       }
+
+      store.addPurchase(
+        Purchase(
+          orderId: pedidoId,
+          total: paid,
+          method: method.name,
+          date: DateTime.now(),
+          items: items
+              .map(
+                (i) =>
+                    PurchaseItem(i.product.name, i.quantity, i.product.price),
+              )
+              .toList(),
+        ),
+      );
 
       store.clearCart();
 

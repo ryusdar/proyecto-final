@@ -9,6 +9,7 @@ import 'accessibility_screen.dart';
 import 'favorites_screen.dart';
 import 'login_screen.dart';
 import 'agregar_metodo_pago_screen.dart';
+import 'purchases_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
   /// Si es false no muestra el boton de volver
@@ -42,7 +43,7 @@ class ProfileScreen extends StatelessWidget {
     // Colores que cambian según el modo
     final backgroundColor = AccessibilityColors.background(context);
 
-        return Scaffold(
+    return Scaffold(
       backgroundColor: backgroundColor,
       body: AppFrame(
         color: backgroundColor,
@@ -181,7 +182,7 @@ class ProfileScreen extends StatelessWidget {
 
               const SizedBox(height: 8),
 
-                            _Option(
+              _Option(
                 Icons.info_outline,
                 "Información personal",
                 fontScale: fontScale,
@@ -206,6 +207,14 @@ class ProfileScreen extends StatelessWidget {
                 Icons.shopping_bag_outlined,
                 "Compras",
                 fontScale: fontScale,
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const PurchasesScreen(),
+                    ),
+                  );
+                },
               ),
 
               _Option(
