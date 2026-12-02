@@ -2,69 +2,90 @@ import 'package:flutter/material.dart';
 import 'checkout_screen.dart';
 import '../core/vynta_colors.dart';
 import '../core/vynta_store.dart';
+import '../core/accessibility_colors.dart';
+import '../core/accessibility_controller.dart';
+import '../core/text_size_manager.dart';
+import '../widgets/app_frame.dart';
 import '../widgets/build_footer.dart';
 
 class CartScreen extends StatelessWidget {
   /// Si es falso no muestra el botón de volver.
   final bool showBack;
+
   const CartScreen({super.key, this.showBack = true});
 
-  Widget _emptyState() {
-    return const Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            Icons.shopping_cart_outlined,
-            size: 72,
-            color: VyntaColors.contentGrey,
-          ),
-          SizedBox(height: 16),
-          Text(
-            "Tu carrito está vacío",
-            style: TextStyle(
-              fontSize: 17,
-              fontWeight: FontWeight.bold,
-              color: VyntaColors.ink,
+  Widget _emptyState(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 24),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(
+              Icons.shopping_cart_outlined,
+              size: 72,
+              color: VyntaColors.contentGrey,
             ),
-          ),
-          SizedBox(height: 8),
-          Text(
-            "Agregá productos desde el detalle\npara empezar tu compra.",
-            textAlign: TextAlign.center,
-            style: TextStyle(color: Colors.grey, height: 1.5),
-          ),
-        ],
+
+            const SizedBox(height: 16),
+
+            Text(
+              "Tu carrito está vacío",
+              style: TextStyle(
+                fontSize: 17,
+                fontWeight: FontWeight.bold,
+                color: AccessibilityColors.text(context),
+              ),
+            ),
+
+            const SizedBox(height: 8),
+
+            Text(
+              "Agregá productos desde el detalle\npara empezar tu compra.",
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: AccessibilityColors.secondaryText(context),
+                height: 1.5,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    // Obtener el tamaño de texto seleccionado.
+    final accessibility = AccessibilityScope.of(context);
+
+    final backgroundColor = AccessibilityColors.background(context);
+
     return ListenableBuilder(
       listenable: VyntaStore.instance,
       builder: (context, _) {
         final store = VyntaStore.instance;
         final cart = store.cart;
 
-        return Scaffold(
-          backgroundColor: VyntaColors.contentGrey,
-          body: Center(
-            child: Container(
-              width: 390,
-              height: double.infinity,
-              color: VyntaColors.contentGrey,
+        return MediaQuery(
+          data: MediaQuery.of(context).copyWith(
+            textScaler: TextSizeManager.getTextScaler(accessibility.fontScale),
+          ),
+          child: Scaffold(
+            backgroundColor: backgroundColor,
+            body: AppFrame(
+              color: backgroundColor,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Encabezado con contador
+                  // Encabezado con contador.
                   Container(
                     width: double.infinity,
                     padding: const EdgeInsets.fromLTRB(4, 8, 18, 8),
                     color: VyntaColors.navTeal,
                     child: Row(
                       children: [
-                        // Botón volver
+                        // Botón volver.
                         if (showBack)
                           IconButton(
                             onPressed: () => Navigator.pop(context),
@@ -72,28 +93,37 @@ class CartScreen extends StatelessWidget {
                               Icons.arrow_back,
                               color: VyntaColors.cardWhite,
                             ),
-                          ),
+                          )
+                        else
+                          const SizedBox(width: 14),
+
                         const Icon(
                           Icons.shopping_cart,
                           color: VyntaColors.cardWhite,
                         ),
+
                         const SizedBox(width: 6),
-                        Text(
-                          'Mi carrito (${store.cartCount})',
-                          style: const TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                            color: VyntaColors.cardWhite,
+
+                        Expanded(
+                          child: Text(
+                            'Mi carrito (${store.cartCount})',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                              color: VyntaColors.cardWhite,
+                            ),
                           ),
                         ),
                       ],
                     ),
                   ),
 
-                  // Items o vacío
+                  // Productos o carrito vacío.
                   Expanded(
                     child: cart.isEmpty
-                        ? _emptyState()
+                        ? _emptyState(context)
                         : ListView.separated(
                             padding: const EdgeInsets.all(14),
                             itemCount: cart.length,
@@ -104,9 +134,10 @@ class CartScreen extends StatelessWidget {
                           ),
                   ),
 
-                  // Resumen + pagar
+                  // Resumen y botón de pago.
                   if (cart.isNotEmpty)
                     Container(
+                      width: double.infinity,
                       padding: const EdgeInsets.all(16),
                       decoration: const BoxDecoration(
                         color: VyntaColors.cardWhite,
@@ -126,6 +157,7 @@ class CartScreen extends StatelessWidget {
                                   color: Colors.grey,
                                 ),
                               ),
+
                               Text(
                                 store.cartSubtotal,
                                 style: const TextStyle(
@@ -136,7 +168,9 @@ class CartScreen extends StatelessWidget {
                               ),
                             ],
                           ),
+
                           const SizedBox(height: 12),
+
                           SizedBox(
                             width: double.infinity,
                             height: 50,
@@ -150,7 +184,6 @@ class CartScreen extends StatelessWidget {
                                 ),
                               ),
                               onPressed: () {
-                                // Ir al checkout para finalizar la compra.
                                 Navigator.push(
                                   context,
                                   MaterialPageRoute(
@@ -202,22 +235,24 @@ class CartScreen extends StatelessWidget {
       ),
       child: Row(
         children: [
-          // Imagen
+          // Imagen del producto.
           Container(
-            width: 64,
-            height: 64,
+            width: 56,
+            height: 56,
             decoration: BoxDecoration(
               color: VyntaColors.contentGrey,
               borderRadius: BorderRadius.circular(VyntaColors.radiusSmall),
             ),
             child: Icon(
               item.product.icon,
-              size: 32,
+              size: 30,
               color: VyntaColors.brandPurple,
             ),
           ),
-          const SizedBox(width: 12),
-          // Info
+
+          const SizedBox(width: 10),
+
+          // Información del producto.
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -232,26 +267,37 @@ class CartScreen extends StatelessWidget {
                     color: VyntaColors.ink,
                   ),
                 ),
+
                 const SizedBox(height: 4),
-                Text(
-                  item.product.price,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.bold,
-                    color: VyntaColors.brandPurple,
+
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    item.product.price,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                      color: VyntaColors.brandPurple,
+                    ),
                   ),
                 ),
               ],
             ),
           ),
-          // Contador + quitar
+
+          const SizedBox(width: 8),
+
+          // Contador y opción quitar.
           Column(
             children: [
               Row(
+                mainAxisSize: MainAxisSize.min,
                 children: [
                   _qtyBtn(Icons.remove, () => store.decreaseQty(item)),
+
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
                     child: Text(
                       '${item.quantity}',
                       style: const TextStyle(
@@ -261,10 +307,13 @@ class CartScreen extends StatelessWidget {
                       ),
                     ),
                   ),
+
                   _qtyBtn(Icons.add, () => store.increaseQty(item)),
                 ],
               ),
+
               const SizedBox(height: 4),
+
               InkWell(
                 onTap: () => store.removeFromCart(item),
                 child: const Padding(
