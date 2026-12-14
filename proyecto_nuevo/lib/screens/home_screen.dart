@@ -55,7 +55,7 @@ class VyntaCategory {
   static IconData iconForId(int? id) =>
       _iconsById[id] ?? Icons.inventory_2_outlined;
 
-  // Asigna un icono dependiendo del nombre de la categoría.
+  // Asigna un icono dependiendo del nombre de la categoria
   static IconData iconForName(String name) {
     switch (name.trim().toLowerCase()) {
       case 'hogar':
@@ -80,7 +80,7 @@ class VyntaCategory {
     }
   }
 
-  // Convierte la categoria recibida desde el backend.
+  // Convierte la categoria desde el backend
   factory VyntaCategory.fromJson(Map<String, dynamic> json) {
     final id = (json['id'] as num).toInt();
     final name = json['nombre'] as String;
@@ -381,7 +381,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
                     style: TextStyle(
                       fontSize: 12 * fontScale,
-                      color: AccessibilityColors.text(context),
+                      color: VyntaColors.ink,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -442,7 +442,7 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  // SECCION DE CATEGORÍAS RESPONSIVE
+  //RESPONSIVE
 
   Widget _categoriesSection(double fontScale) {
     if (_categories.isEmpty) {
@@ -462,7 +462,7 @@ class _HomeScreenState extends State<HomeScreen> {
       );
     }
 
-    // Wrap acomoda las categorías en varias filas el espacio disponible en la pantalla.
+    // Wrap acomoda las categorias en varias filas en el espacio disponible
     return Wrap(
       spacing: 8,
       runSpacing: 14,
@@ -523,7 +523,6 @@ class _HomeScreenState extends State<HomeScreen> {
       );
     }
 
-    // Mensaje cuando todavía no existen productos
     if (_products.isEmpty) {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 24),
@@ -541,24 +540,34 @@ class _HomeScreenState extends State<HomeScreen> {
       );
     }
 
-    return GridView.builder(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
+    // comprobamos el ancho disponible antes de crear el GridView
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // Evita construir la cuadrícula si el ancho es cero
+        if (constraints.maxWidth <= 0) {
+          return const SizedBox.shrink();
+        }
 
-      itemCount: _products.length,
+        return GridView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
 
-      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-        maxCrossAxisExtent: 200,
+          itemCount: _products.length,
 
-        // Aumenta la altura de la tarjeta para los textos grandes
-        childAspectRatio: 0.68,
+          gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+            maxCrossAxisExtent: 200,
 
-        mainAxisSpacing: 12,
-        crossAxisSpacing: 12,
-      ),
+            // Aumenta la altura de la tarjeta para los textos grandes
+            childAspectRatio: 0.68,
 
-      itemBuilder: (_, i) {
-        return _productCard(context, _products[i], fontScale);
+            mainAxisSpacing: 12,
+            crossAxisSpacing: 12,
+          ),
+
+          itemBuilder: (_, i) {
+            return _productCard(context, _products[i], fontScale);
+          },
+        );
       },
     );
   }
@@ -570,7 +579,7 @@ class _HomeScreenState extends State<HomeScreen> {
     // Controlador global de accesibilidad
     final accessibility = AccessibilityScope.of(context);
 
-    // Obtenemos el tamaño de letra seleccionado
+    //tamaño de letra seleccionado
     final fontScale = accessibility.fontScale;
 
     return Scaffold(
@@ -598,7 +607,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
 
                     children: [
-                      //BANNER DE OFERTAS
+                      // BANNER DE OFERTAS
                       Container(
                         width: double.infinity,
 

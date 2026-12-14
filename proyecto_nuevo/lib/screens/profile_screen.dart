@@ -8,9 +8,10 @@ import '../widgets/build_footer.dart';
 import 'accessibility_screen.dart';
 import 'favorites_screen.dart';
 import 'login_screen.dart';
+import 'publish_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
-  /// Si es false no muestra el boton de volver
+  // Si es false no muestra el boton de volver
   final bool showBack;
 
   const ProfileScreen({super.key, this.showBack = true});
@@ -38,7 +39,7 @@ class ProfileScreen extends StatelessWidget {
     final accessibility = AccessibilityScope.of(context);
     final fontScale = accessibility.fontScale;
 
-    // Colores que cambian según el modo
+    // Colores que cambian segun el modo
     final backgroundColor = AccessibilityColors.background(context);
 
     return Scaffold(
@@ -74,7 +75,7 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 
-  // Encabezado con la foto, nombre y correo del usuario
+  // Encabezado con la foto nombre y correo del usuario
   Widget _buildProfileHeader(
     BuildContext context,
     String name,
@@ -172,7 +173,7 @@ class ProfileScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // Acceso al panel para publicar artesanias
-              _publishButton(fontScale),
+              _publishButton(context, fontScale),
 
               const SizedBox(height: 20),
 
@@ -259,9 +260,15 @@ class ProfileScreen extends StatelessWidget {
   }
 
   // Boton para que el artesano pueda publicar sus productos
-  Widget _publishButton(double fontScale) {
+  Widget _publishButton(BuildContext context, double fontScale) {
     return GestureDetector(
-      onTap: () {},
+      // CAMBIO: ahora navega a la pantalla de publicación
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (context) => const PublishScreen()),
+        );
+      },
       child: Container(
         width: double.infinity,
         padding: const EdgeInsets.all(16),
@@ -343,14 +350,16 @@ class _Option extends StatelessWidget {
     final textColor = AccessibilityColors.text(context);
     final backgroundColor = AccessibilityColors.background(context);
 
+    // Color de la tarjeta según el modo de accesibilidad
+    final cardColor = backgroundColor == Colors.white
+        ? VyntaColors.cardWhite
+        : backgroundColor;
+
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Container(
         decoration: BoxDecoration(
-          // modo gris o negro
-          color: backgroundColor == Colors.white
-              ? VyntaColors.cardWhite
-              : backgroundColor,
+          color: cardColor,
           borderRadius: BorderRadius.circular(VyntaColors.radius),
           boxShadow: [
             BoxShadow(
@@ -360,33 +369,40 @@ class _Option extends StatelessWidget {
             ),
           ],
         ),
-        child: ListTile(
-          onTap: onTap,
 
-          // Icono de opcion
-          leading: Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: VyntaColors.contentGrey,
-              borderRadius: BorderRadius.circular(10),
+        // CAMBIO: Material transparente para que ListTile
+        // pueda pintar correctamente el efecto de pulsación.
+        child: Material(
+          color: Colors.transparent,
+          borderRadius: BorderRadius.circular(VyntaColors.radius),
+          child: ListTile(
+            onTap: onTap,
+
+            // Icono de opcion
+            leading: Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: VyntaColors.contentGrey,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(icon, size: 22, color: VyntaColors.brandPurple),
             ),
-            child: Icon(icon, size: 22, color: VyntaColors.brandPurple),
-          ),
 
-          // Texto del menu con el tamaño adaptable
-          title: Text(
-            text,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: 14 * fontScale,
-              color: textColor,
-              fontWeight: FontWeight.w500,
+            // Texto del menu con el tamaño adaptable
+            title: Text(
+              text,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 14 * fontScale,
+                color: textColor,
+                fontWeight: FontWeight.w500,
+              ),
             ),
-          ),
 
-          trailing: const Icon(Icons.chevron_right, color: Colors.grey),
+            trailing: const Icon(Icons.chevron_right, color: Colors.grey),
+          ),
         ),
       ),
     );

@@ -8,7 +8,7 @@ class AccessibilityController extends ChangeNotifier {
   bool isDarkMode = false;
   double fontScale = 1.0;
 
-  // Cargar preferencias guardadas.
+  // Cargar preferencias y guardarlas
   Future<void> loadPreferences() async {
     isDarkMode = await _preferences.getBool('darkMode') ?? false;
 
@@ -20,7 +20,7 @@ class AccessibilityController extends ChangeNotifier {
     notifyListeners();
   }
 
-  // Cambiar modo oscuro.
+  // Cambiar al modo oscuro
   Future<void> changeTheme(bool value) async {
     isDarkMode = value;
 
@@ -29,7 +29,7 @@ class AccessibilityController extends ChangeNotifier {
     await _preferences.setBool('darkMode', value);
   }
 
-  // Cambiar tamaño del texto.
+  // Cambiar el tamaño del texto en vynta
   Future<void> changeFontSize(double value) async {
     fontScale = value;
 
@@ -38,7 +38,7 @@ class AccessibilityController extends ChangeNotifier {
     await _preferences.setDouble('fontScale', value);
   }
 
-  // Tema global de la aplicación.
+  // Tema global de la aplicacion
   ThemeData get currentTheme {
     return ThemeData(
       useMaterial3: true,
@@ -50,13 +50,13 @@ class AccessibilityController extends ChangeNotifier {
       ),
 
       scaffoldBackgroundColor: isDarkMode
-          ? const Color(0xFF121212)
+          ? const Color(0xFF1E1E24)
           : const Color(0xFFF3F4F6),
     );
   }
 }
 
-// Acceso global al controlador de accesibilidad.
+// Acceso global al controlador de accesibilidad
 class AccessibilityScope extends InheritedNotifier<AccessibilityController> {
   const AccessibilityScope({
     super.key,

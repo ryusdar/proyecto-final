@@ -84,30 +84,10 @@ class AccessibilityScreen extends StatelessWidget {
                       accessibility.changeFontSize(selection.first);
                     },
                   ),
-
-                  const SizedBox(height: 24),
-
-                  const Divider(),
-
-                  const SizedBox(height: 12),
-
-                  const Text(
-                    'Vista previa',
-                    style: TextStyle(fontWeight: FontWeight.bold),
-                  ),
-
-                  const SizedBox(height: 8),
-
-                  Text(
-                    'Así se verá el texto en Vynta.',
-                    style: TextStyle(fontSize: 16),
-                  ),
                 ],
               ),
             ),
           ),
-
-          const SizedBox(height: 20),
 
           Text(
             'Los cambios se guardan automáticamente.',
