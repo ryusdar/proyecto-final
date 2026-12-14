@@ -8,6 +8,37 @@ class CartItem {
   CartItem(this.product, this.quantity);
 }
 
+class SavedCard {
+  final String brand;
+  final String last4;
+  final String expiry;
+  SavedCard(this.brand, this.last4, this.expiry);
+}
+
+class PurchaseItem {
+  final String name;
+  final int quantity;
+  final String price;
+  PurchaseItem(this.name, this.quantity, this.price);
+}
+
+class Purchase {
+  final int orderId;
+  final String total;
+  final String method;
+  final DateTime date;
+  final List<PurchaseItem> items;
+  final String status;
+  Purchase({
+    required this.orderId,
+    required this.total,
+    required this.method,
+    required this.date,
+    required this.items,
+    this.status = '',
+  });
+}
+
 class VyntaStore extends ChangeNotifier {
   VyntaStore._();
   static final VyntaStore instance = VyntaStore._();
@@ -15,6 +46,8 @@ class VyntaStore extends ChangeNotifier {
   final List<CartItem> _cart = [];
   final List<VyntaProduct> _favorites = [];
   final List<VyntaProduct> _publications = [];
+  final List<SavedCard> _paymentMethods = [];
+  final List<Purchase> _purchases = [];
 
   // ------- Sesión -------
 
@@ -38,6 +71,8 @@ class VyntaStore extends ChangeNotifier {
     _cart.clear();
     _favorites.clear();
     _publications.clear();
+    _paymentMethods.clear();
+    _purchases.clear();
     notifyListeners();
   }
 
@@ -171,6 +206,24 @@ class VyntaStore extends ChangeNotifier {
 
   void publishProduct(VyntaProduct p) {
     _publications.add(p);
+    notifyListeners();
+  }
+
+  // ------- Métodos de pago -------
+
+  List<SavedCard> get paymentMethods => List.unmodifiable(_paymentMethods);
+
+  void addPaymentMethod(SavedCard c) {
+    _paymentMethods.add(c);
+    notifyListeners();
+  }
+
+  // ------- Compras -------
+
+  List<Purchase> get purchases => List.unmodifiable(_purchases);
+
+  void addPurchase(Purchase p) {
+    _purchases.insert(0, p); // la más reciente primero
     notifyListeners();
   }
 

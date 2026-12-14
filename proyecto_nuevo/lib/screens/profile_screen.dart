@@ -8,6 +8,8 @@ import '../widgets/build_footer.dart';
 import 'accessibility_screen.dart';
 import 'favorites_screen.dart';
 import 'login_screen.dart';
+import 'agregar_metodo_pago_screen.dart';
+import 'purchases_screen.dart';
 import 'publish_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
@@ -206,12 +208,28 @@ class ProfileScreen extends StatelessWidget {
                 Icons.shopping_bag_outlined,
                 "Compras",
                 fontScale: fontScale,
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const PurchasesScreen(),
+                    ),
+                  );
+                },
               ),
 
               _Option(
                 Icons.payment_outlined,
                 "Métodos de pago",
                 fontScale: fontScale,
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const AgregarMetodoPagoScreen(),
+                    ),
+                  );
+                },
               ),
 
               const SizedBox(height: 20),
